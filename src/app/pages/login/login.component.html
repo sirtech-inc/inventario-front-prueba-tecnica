@@ -1,0 +1,71 @@
+<div class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gray-50">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-lg p-6 md:p-10">
+      <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2 text-center">
+        Iniciar sesión
+      </h1>
+      <p class="text-gray-600 text-center mb-6 md:mb-8">
+        Ingresa tus credenciales para acceder
+      </p>
+
+      <form (ngSubmit)="iniciarSesion()" class="flex flex-col gap-4 md:gap-5">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Usuario</mat-label>
+          <input
+            matInput
+            [(ngModel)]="username"
+            name="username"
+            type="text"
+            placeholder="Ingresa tu usuario"
+            required
+          />
+          <mat-icon matPrefix>person</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            [(ngModel)]="password"
+            name="password"
+            [type]="hidePassword ? 'password' : 'text'"
+            placeholder="Ingresa tu contraseña"
+            required
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword = !hidePassword"
+            [attr.aria-label]="'Ocultar contraseña'"
+            [attr.aria-pressed]="hidePassword"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="w-full py-3 text-base md:text-lg font-medium mt-2"
+        >
+          Iniciar sesión
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-gray-600 text-sm md:text-base">
+        ¿No tienes cuenta?
+        <a routerLink="/registro" class="text-blue-600 font-medium hover:underline ml-1">
+          Regístrate aquí
+        </a>
+      </p>
+      <p class="mt-2 text-center">
+        <a routerLink="/" class="text-gray-500 hover:text-gray-700 text-sm">
+          Volver al inicio
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
