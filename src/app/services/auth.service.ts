@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -25,6 +25,7 @@ export interface AuthData {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly baseUrl = environment.apiUrl;
+  readonly user = signal<AuthData | null>(this.readUser());
 
   constructor(private http: HttpClient) {}
 
@@ -37,19 +38,13 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    this.user.set(null);
   }
 
   private setSession(data: AuthData): void {
     localStorage.setItem(TOKEN_KEY, data.token);
-
-    const user = {
-      fullname: data.fullname,
-      username: data.username,
-      rol: data.rol,
-      expiration: data.expiration
-    }
-
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    localStorage.setItem(USER_KEY, JSON.stringify(data));
+    this.user.set(data);
   }
 
   getToken(): string | null {
@@ -57,12 +52,16 @@ export class AuthService {
   }
 
   getUser(): AuthData | null {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? (JSON.parse(raw) as AuthData) : null;
+    return this.user();
   }
 
   isLoggedIn(): boolean {
     return !!this.getToken();
+  }
+
+  private readUser(): AuthData | null {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as AuthData) : null;
   }
 }
 

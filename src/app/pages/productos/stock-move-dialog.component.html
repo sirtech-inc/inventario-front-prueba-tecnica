@@ -1,0 +1,50 @@
+<h2 mat-dialog-title class="font-semibold">
+  Manejar stock
+</h2>
+
+<div mat-dialog-content class="pt-2">
+  <p class="text-sm text-gray-600 mb-4">
+    Producto: <span class="font-medium text-gray-800">{{ data.productName }}</span>
+  </p>
+
+  <form [formGroup]="form" class="flex flex-col gap-4">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Movimiento</mat-label>
+      <mat-select formControlName="typeMove">
+        <mat-option value="aumentar">Aumentar</mat-option>
+        <mat-option value="disminuir">Disminuir</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Cantidad</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        step="1"
+        formControlName="quantity"
+        placeholder="Ej: 5"
+      />
+      @if (quantity?.invalid && quantity?.touched) {
+        <mat-error>
+          @if (quantity?.errors?.['required']) {
+            La cantidad es obligatoria
+          } @else if (quantity?.errors?.['min']) {
+            Debe ser mayor a 0
+          } @else if (quantity?.errors?.['pattern']) {
+            Debe ser un entero
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end" class="pt-2">
+  <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+  <button mat-raised-button color="primary" type="button" (click)="guardar()" [disabled]="form.invalid">
+    Guardar
+  </button>
+</div>
+

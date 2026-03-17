@@ -34,16 +34,26 @@ export interface GetProductsResponse {
   meta: ProductsMeta;
 }
 
+export interface StockMovePayload {
+  quantity: number;
+  typeMove: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  getProducts(page: number, take: number): Observable<GetProductsResponse> {
-    const params = new HttpParams()
+  getProducts(page: number, take: number, searchName?: string): Observable<GetProductsResponse> {
+    let params = new HttpParams()
       .set('Page', String(page))
       .set('Take', String(take));
+
+    const trimmed = (searchName ?? '').trim();
+    if (trimmed) {
+      params = params.set('filters', `name:${trimmed}`);
+    }
 
     return this.http.get<GetProductsResponse>(`${this.baseUrl}Product`, { params });
   }
@@ -58,6 +68,33 @@ export class ProductService {
 
   createProduct(payload: CreateProductPayload): Observable<ApiResponse<Product>> {
     return this.http.post<ApiResponse<Product>>(`${this.baseUrl}Product`, payload);
+  }
+
+  moveStock(id: number, payload: StockMovePayload): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.baseUrl}Product/${id}/stock`, payload);
+  }
+
+  deleteProduct(id: number): Observable<ApiResponse<unknown>> {
+    return this.http.delete<ApiResponse<unknown>>(`${this.baseUrl}Product/${id}`);
+  }
+
+  getLowStock(page: number, take: number, searchName?: string): Observable<GetProductsResponse> {
+    let params = new HttpParams()
+      .set('Page', String(page))
+      .set('Take', String(take));
+
+    const trimmed = (searchName ?? '').trim();
+    if (trimmed) {
+      params = params.set('filters', `name:${trimmed}`);
+    }
+
+    return this.http.get<GetProductsResponse>(`${this.baseUrl}Product/low-stock`, { params });
+  }
+
+  downloadLowStockPdf(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}Product/low-stock/pdf`, {
+      responseType: 'blob',
+    });
   }
 }
 
