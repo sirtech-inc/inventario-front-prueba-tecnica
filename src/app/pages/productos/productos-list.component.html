@@ -1,0 +1,79 @@
+<div class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gray-50">
+  <div class="w-full max-w-6xl bg-white rounded-2xl shadow-lg p-6 md:p-10 flex flex-col gap-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <h1 class="text-2xl md:text-3xl font-bold text-gray-800">
+        Listado de productos
+      </h1>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="nuevoProducto()"
+        class="self-start md:self-auto"
+      >
+        Nuevo producto
+      </button>
+    </div>
+
+    <div class="w-full overflow-x-auto rounded-xl border border-gray-200">
+      @if (loading()) {
+        <div class="flex items-center justify-center py-10">
+          <mat-spinner diameter="36"></mat-spinner>
+        </div>
+      } @else {
+        <table mat-table [dataSource]="data()" class="w-full">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef class="font-semibold">ID</th>
+            <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef class="font-semibold">Nombre</th>
+            <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="categorie">
+            <th mat-header-cell *matHeaderCellDef class="font-semibold">Categoría</th>
+            <td mat-cell *matCellDef="let row">{{ row.categorie }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef class="font-semibold">Precio</th>
+            <td mat-cell *matCellDef="let row">{{ row.price }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="stock">
+            <th mat-header-cell *matHeaderCellDef class="font-semibold">Stock</th>
+            <td mat-cell *matCellDef="let row">{{ row.stock }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="font-semibold text-right">Acciones</th>
+            <td mat-cell *matCellDef="let row" class="text-right">
+              <button mat-button color="primary" (click)="editarProducto(row.id)">
+                Editar
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+
+        @if (!data().length) {
+          <div class="py-8 text-center text-gray-500">
+            No hay productos para mostrar.
+          </div>
+        }
+      }
+    </div>
+
+    <mat-paginator
+      [length]="totalCount()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      (page)="onPageChange($event)"
+    />
+  </div>
+</div>
+
